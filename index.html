@@ -1,0 +1,1866 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Website Media dengan Login</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        /* Reset dan gaya dasar */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        body {
+            background-color: #f9f9f9;
+            color: #333;
+            line-height: 1.6;
+        }
+        
+        /* Header dan Navigasi */
+        header {
+            background-color: #2c3e50;
+            color: white;
+            padding: 1rem 0;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+        }
+        
+        .container {
+            width: 90%;
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+        
+        .header-content {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .logo {
+            font-size: 1.8rem;
+            font-weight: bold;
+            display: flex;
+            align-items: center;
+        }
+        
+        .logo i {
+            margin-right: 10px;
+            color: #3498db;
+        }
+        
+        nav ul {
+            display: flex;
+            list-style: none;
+        }
+        
+        nav ul li {
+            margin-left: 1.5rem;
+        }
+        
+        nav ul li a {
+            color: white;
+            text-decoration: none;
+            font-weight: 500;
+            transition: color 0.3s;
+            display: flex;
+            align-items: center;
+        }
+        
+        nav ul li a i {
+            margin-right: 5px;
+        }
+        
+        nav ul li a:hover {
+            color: #3498db;
+        }
+        
+        .user-info {
+            display: flex;
+            align-items: center;
+            color: white;
+        }
+        
+        .user-info span {
+            margin-right: 10px;
+        }
+        
+        .logout-btn {
+            background: #e74c3c;
+            color: white;
+            border: none;
+            padding: 5px 10px;
+            border-radius: 4px;
+            cursor: pointer;
+        }
+        
+        /* Bagian Utama */
+        main {
+            padding: 2rem 0;
+            min-height: calc(100vh - 160px);
+        }
+        
+        /* Beranda */
+        .hero {
+            background: linear-gradient(135deg, #3498db, #2c3e50);
+            color: white;
+            padding: 4rem 0;
+            text-align: center;
+            border-radius: 8px;
+            margin-bottom: 2rem;
+            position: relative;
+        }
+        
+        .hero h1 {
+            font-size: 2.5rem;
+            margin-bottom: 1rem;
+        }
+        
+        .hero p {
+            font-size: 1.2rem;
+            max-width: 700px;
+            margin: 0 auto 2rem;
+        }
+        
+        .profile-image-container {
+            position: relative;
+            display: inline-block;
+        }
+        
+        .profile-image {
+            width: 200px;
+            height: 200px;
+            border-radius: 50%;
+            object-fit: cover;
+            border: 5px solid white;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.2);
+        }
+        
+        .change-image-btn {
+            position: absolute;
+            bottom: 10px;
+            right: 10px;
+            background: rgba(52, 152, 219, 0.9);
+            color: white;
+            border: none;
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            font-size: 1rem;
+            transition: all 0.3s;
+            opacity: 0;
+        }
+        
+        .profile-image-container:hover .change-image-btn {
+            opacity: 1;
+        }
+        
+        .change-image-btn:hover {
+            background: #2980b9;
+            transform: scale(1.1);
+        }
+        
+        /* Pencarian dan Filter */
+        .search-filter {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 2rem;
+            flex-wrap: wrap;
+            gap: 1rem;
+        }
+        
+        .search-box {
+            flex: 1;
+            min-width: 300px;
+            position: relative;
+        }
+        
+        .search-box input {
+            width: 100%;
+            padding: 0.75rem 1rem 0.75rem 2.5rem;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            font-size: 1rem;
+        }
+        
+        .search-box i {
+            position: absolute;
+            left: 10px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: #7f8c8d;
+        }
+        
+        .category-filter {
+            display: flex;
+            gap: 0.5rem;
+            flex-wrap: wrap;
+        }
+        
+        .category-btn {
+            background: #ecf0f1;
+            border: none;
+            padding: 0.5rem 1rem;
+            border-radius: 20px;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        
+        .category-btn.active, .category-btn:hover {
+            background: #3498db;
+            color: white;
+        }
+        
+        /* Bagian Artikel */
+        .articles-section, .photos-section, .videos-section {
+            display: none;
+        }
+        
+        .articles-grid, .photos-grid, .videos-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: 2rem;
+            margin-top: 2rem;
+        }
+        
+        .article-card, .photo-card, .video-card {
+            background-color: white;
+            border-radius: 8px;
+            overflow: hidden;
+            box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+            transition: transform 0.3s;
+            cursor: pointer;
+            position: relative;
+        }
+        
+        .article-card:hover, .photo-card:hover, .video-card:hover {
+            transform: translateY(-5px);
+        }
+        
+        .article-image, .photo-image, .video-thumbnail {
+            width: 100%;
+            height: 200px;
+            object-fit: cover;
+        }
+        
+        .video-thumbnail {
+            position: relative;
+        }
+        
+        .video-thumbnail::after {
+            content: '\f144';
+            font-family: 'Font Awesome 5 Free';
+            font-weight: 900;
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            font-size: 3rem;
+            color: white;
+            text-shadow: 0 2px 10px rgba(0,0,0,0.5);
+            opacity: 0.8;
+            transition: opacity 0.3s;
+        }
+        
+        .video-card:hover .video-thumbnail::after {
+            opacity: 1;
+        }
+        
+        .article-content, .photo-content, .video-content {
+            padding: 1.5rem;
+        }
+        
+        .article-category, .photo-category, .video-category {
+            display: inline-block;
+            background: #3498db;
+            color: white;
+            padding: 0.25rem 0.5rem;
+            border-radius: 4px;
+            font-size: 0.8rem;
+            margin-bottom: 0.5rem;
+        }
+        
+        .article-content h3, .photo-content h3, .video-content h3 {
+            margin-bottom: 0.5rem;
+            color: #2c3e50;
+        }
+        
+        .article-content p, .photo-content p, .video-content p {
+            color: #666;
+            font-size: 0.9rem;
+            margin-bottom: 1rem;
+        }
+        
+        .article-meta, .photo-meta, .video-meta {
+            display: flex;
+            justify-content: space-between;
+            color: #7f8c8d;
+            font-size: 0.8rem;
+        }
+        
+        .read-more {
+            color: #3498db;
+            font-weight: bold;
+            text-decoration: none;
+            display: inline-block;
+        }
+        
+        /* Tombol Edit dan Hapus pada Kartu */
+        .article-actions, .photo-actions, .video-actions {
+            position: absolute;
+            top: 10px;
+            right: 10px;
+            display: flex;
+            gap: 5px;
+            opacity: 0;
+            transition: opacity 0.3s;
+        }
+        
+        .article-card:hover .article-actions,
+        .photo-card:hover .photo-actions,
+        .video-card:hover .video-actions {
+            opacity: 1;
+        }
+        
+        .edit-btn, .delete-btn, .download-btn {
+            background: rgba(255, 255, 255, 0.9);
+            border: none;
+            width: 30px;
+            height: 30px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            font-size: 0.8rem;
+            transition: all 0.3s;
+        }
+        
+        .edit-btn {
+            color: #3498db;
+        }
+        
+        .edit-btn:hover {
+            background: #3498db;
+            color: white;
+        }
+        
+        .delete-btn {
+            color: #e74c3c;
+        }
+        
+        .delete-btn:hover {
+            background: #e74c3c;
+            color: white;
+        }
+        
+        .download-btn {
+            color: #2ecc71;
+        }
+        
+        .download-btn:hover {
+            background: #2ecc71;
+            color: white;
+        }
+        
+        /* Artikel Detail */
+        .article-detail, .photo-detail, .video-detail {
+            display: none;
+            max-width: 800px;
+            margin: 0 auto;
+            background-color: white;
+            padding: 2rem;
+            border-radius: 8px;
+            box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+            position: relative;
+        }
+        
+        .article-detail img, .photo-detail img {
+            width: 100%;
+            max-height: 400px;
+            object-fit: cover;
+            border-radius: 8px;
+            margin-bottom: 1.5rem;
+        }
+        
+        .video-detail video {
+            width: 100%;
+            border-radius: 8px;
+            margin-bottom: 1.5rem;
+        }
+        
+        .article-detail h2, .photo-detail h2, .video-detail h2 {
+            color: #2c3e50;
+            margin-bottom: 1rem;
+        }
+        
+        .article-detail .date, .photo-detail .date, .video-detail .date {
+            color: #7f8c8d;
+            margin-bottom: 1.5rem;
+            font-style: italic;
+        }
+        
+        .back-button {
+            background-color: #3498db;
+            color: white;
+            border: none;
+            padding: 0.5rem 1rem;
+            border-radius: 4px;
+            cursor: pointer;
+            margin-top: 1rem;
+            transition: background-color 0.3s;
+            display: flex;
+            align-items: center;
+        }
+        
+        .back-button i {
+            margin-right: 5px;
+        }
+        
+        .back-button:hover {
+            background-color: #2980b9;
+        }
+        
+        /* Tombol Edit di Detail */
+        .detail-actions {
+            position: absolute;
+            top: 20px;
+            right: 20px;
+            display: flex;
+            gap: 10px;
+        }
+        
+        /* Komentar */
+        .comments-section {
+            margin-top: 3rem;
+            border-top: 1px solid #eee;
+            padding-top: 2rem;
+        }
+        
+        .comments-section h3 {
+            margin-bottom: 1.5rem;
+            color: #2c3e50;
+        }
+        
+        .comment-form {
+            margin-bottom: 2rem;
+        }
+        
+        .comment-form textarea {
+            width: 100%;
+            padding: 0.75rem;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            font-size: 1rem;
+            margin-bottom: 1rem;
+            min-height: 100px;
+            resize: vertical;
+        }
+        
+        .comment-form button {
+            background-color: #2ecc71;
+            color: white;
+            border: none;
+            padding: 0.5rem 1rem;
+            border-radius: 4px;
+            cursor: pointer;
+        }
+        
+        .comment {
+            background: #f8f9fa;
+            padding: 1rem;
+            border-radius: 8px;
+            margin-bottom: 1rem;
+        }
+        
+        .comment-header {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 0.5rem;
+        }
+        
+        .comment-author {
+            font-weight: bold;
+            color: #2c3e50;
+        }
+        
+        .comment-date {
+            color: #7f8c8d;
+            font-size: 0.8rem;
+        }
+        
+        /* Bagian Kontak */
+        .contact-section {
+            display: none;
+        }
+        
+        .contact-info {
+            display: flex;
+            flex-direction: column;
+            gap: 1.5rem;
+            max-width: 500px;
+            margin: 2rem auto;
+        }
+        
+        .contact-item {
+            display: flex;
+            align-items: center;
+            background-color: white;
+            padding: 1.5rem;
+            border-radius: 8px;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+        }
+        
+        .contact-icon {
+            font-size: 1.5rem;
+            margin-right: 1rem;
+            color: #3498db;
+        }
+        
+        /* Form Login */
+        .login-section {
+            display: none;
+            max-width: 400px;
+            margin: 2rem auto;
+            background-color: white;
+            padding: 2rem;
+            border-radius: 8px;
+            box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+        }
+        
+        .login-section h2 {
+            text-align: center;
+            margin-bottom: 1.5rem;
+            color: #2c3e50;
+        }
+        
+        .user-type-selector {
+            display: flex;
+            margin-bottom: 1.5rem;
+            border-radius: 4px;
+            overflow: hidden;
+            border: 1px solid #ddd;
+        }
+        
+        .user-type-btn {
+            flex: 1;
+            padding: 0.75rem;
+            text-align: center;
+            background: #f8f9fa;
+            border: none;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        
+        .user-type-btn.active {
+            background: #3498db;
+            color: white;
+        }
+        
+        /* Form Tambah/Edit */
+        .add-article-form, .edit-article-form,
+        .add-photo-form, .edit-photo-form,
+        .add-video-form, .edit-video-form,
+        .change-home-image-form {
+            display: none;
+            max-width: 800px;
+            margin: 2rem auto;
+            background-color: white;
+            padding: 2rem;
+            border-radius: 8px;
+            box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+        }
+        
+        .form-group {
+            margin-bottom: 1.5rem;
+        }
+        
+        .form-group label {
+            display: block;
+            margin-bottom: 0.5rem;
+            font-weight: 500;
+        }
+        
+        .form-group input,
+        .form-group textarea,
+        .form-group select {
+            width: 100%;
+            padding: 0.75rem;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            font-size: 1rem;
+        }
+        
+        .form-group textarea {
+            min-height: 200px;
+            resize: vertical;
+        }
+        
+        /* Upload File */
+        .file-upload-container {
+            border: 2px dashed #ddd;
+            border-radius: 8px;
+            padding: 2rem;
+            text-align: center;
+            margin-bottom: 1rem;
+            transition: all 0.3s;
+            cursor: pointer;
+        }
+        
+        .file-upload-container:hover {
+            border-color: #3498db;
+            background-color: #f8f9fa;
+        }
+        
+        .file-upload-container.dragover {
+            border-color: #2ecc71;
+            background-color: #e8f6f3;
+        }
+        
+        .upload-icon {
+            font-size: 3rem;
+            color: #3498db;
+            margin-bottom: 1rem;
+        }
+        
+        .upload-text {
+            margin-bottom: 1rem;
+        }
+        
+        .browse-button {
+            background-color: #3498db;
+            color: white;
+            border: none;
+            padding: 0.5rem 1rem;
+            border-radius: 4px;
+            cursor: pointer;
+            display: inline-block;
+        }
+        
+        .file-preview {
+            max-width: 100%;
+            max-height: 300px;
+            margin-top: 1rem;
+            border-radius: 8px;
+            display: none;
+        }
+        
+        .video-preview {
+            max-width: 100%;
+            max-height: 300px;
+            margin-top: 1rem;
+            border-radius: 8px;
+            display: none;
+        }
+        
+        .submit-button, .update-button {
+            background-color: #2ecc71;
+            color: white;
+            border: none;
+            padding: 0.75rem 1.5rem;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 1rem;
+            transition: background-color 0.3s;
+        }
+        
+        .submit-button:hover, .update-button:hover {
+            background-color: #27ae60;
+        }
+        
+        /* Modal Konfirmasi Hapus */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.5);
+            z-index: 1000;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        .modal-content {
+            background: white;
+            padding: 2rem;
+            border-radius: 8px;
+            max-width: 400px;
+            width: 90%;
+            text-align: center;
+        }
+        
+        .modal-buttons {
+            display: flex;
+            justify-content: center;
+            gap: 1rem;
+            margin-top: 1.5rem;
+        }
+        
+        .confirm-btn {
+            background: #e74c3c;
+            color: white;
+            border: none;
+            padding: 0.5rem 1rem;
+            border-radius: 4px;
+            cursor: pointer;
+        }
+        
+        .cancel-btn {
+            background: #7f8c8d;
+            color: white;
+            border: none;
+            padding: 0.5rem 1rem;
+            border-radius: 4px;
+            cursor: pointer;
+        }
+        
+        /* Footer */
+        footer {
+            background-color: #2c3e50;
+            color: white;
+            text-align: center;
+            padding: 1.5rem 0;
+            margin-top: 2rem;
+        }
+        
+        /* Tabs untuk Galeri */
+        .tabs {
+            display: flex;
+            margin-bottom: 2rem;
+            border-bottom: 1px solid #ddd;
+        }
+        
+        .tab {
+            padding: 0.75rem 1.5rem;
+            cursor: pointer;
+            border-bottom: 3px solid transparent;
+            transition: all 0.3s;
+        }
+        
+        .tab.active {
+            border-bottom-color: #3498db;
+            color: #3498db;
+            font-weight: bold;
+        }
+        
+        /* Responsif */
+        @media (max-width: 768px) {
+            .header-content {
+                flex-direction: column;
+                text-align: center;
+            }
+            
+            nav ul {
+                margin-top: 1rem;
+                flex-wrap: wrap;
+                justify-content: center;
+            }
+            
+            nav ul li {
+                margin: 0.5rem;
+            }
+            
+            .hero h1 {
+                font-size: 2rem;
+            }
+            
+            .articles-grid, .photos-grid, .videos-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .search-filter {
+                flex-direction: column;
+            }
+            
+            .search-box {
+                min-width: 100%;
+            }
+            
+            .detail-actions {
+                position: static;
+                margin-bottom: 1rem;
+                justify-content: flex-end;
+            }
+            
+            .tabs {
+                flex-wrap: wrap;
+            }
+            
+            .change-image-btn {
+                opacity: 1; /* Selalu tampilkan di mobile */
+            }
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <div class="container">
+            <div class="header-content">
+                <div class="logo">
+                    <i class="fas fa-photo-video"></i>
+                    Media Website
+                </div>
+                <nav>
+                    <ul>
+                        <li><a href="#" onclick="showSection('home')"><i class="fas fa-home"></i> Beranda</a></li>
+                        <li><a href="#" onclick="showSection('articles')"><i class="fas fa-newspaper"></i> Artikel</a></li>
+                        <li><a href="#" onclick="showSection('photos')"><i class="fas fa-images"></i> Foto</a></li>
+                        <li><a href="#" onclick="showSection('videos')"><i class="fas fa-video"></i> Video</a></li>
+                        <li><a href="#" onclick="showSection('contact')"><i class="fas fa-address-book"></i> Kontak</a></li>
+                        <li id="admin-menu" style="display:none;">
+                            <a href="#" onclick="showAdminMenu()"><i class="fas fa-plus"></i> Tambah <i class="fas fa-caret-down"></i></a>
+                        </li>
+                        <li id="login-menu"><a href="#" onclick="showSection('login')"><i class="fas fa-sign-in-alt"></i> Login</a></li>
+                    </ul>
+                </nav>
+                <div class="user-info" id="user-info" style="display:none;">
+                    <span>Halo, <span id="username-display"></span></span>
+                    <button class="logout-btn" onclick="logout()"><i class="fas fa-sign-out-alt"></i> Logout</button>
+                </div>
+            </div>
+        </div>
+    </header>
+    
+    <!-- Submenu Admin -->
+    <div id="admin-submenu" style="display:none; background:#34495e; padding:0.5rem 0;">
+        <div class="container">
+            <div style="display:flex; gap:1rem; flex-wrap: wrap;">
+                <a href="#" onclick="showSection('add-article')" style="color:white; text-decoration:none; padding:0.5rem 1rem; border-radius:4px; background:#3498db;">
+                    <i class="fas fa-plus"></i> Artikel
+                </a>
+                <a href="#" onclick="showSection('add-photo')" style="color:white; text-decoration:none; padding:0.5rem 1rem; border-radius:4px; background:#3498db;">
+                    <i class="fas fa-plus"></i> Foto
+                </a>
+                <a href="#" onclick="showSection('add-video')" style="color:white; text-decoration:none; padding:0.5rem 1rem; border-radius:4px; background:#3498db;">
+                    <i class="fas fa-plus"></i> Video
+                </a>
+                <a href="#" onclick="showSection('change-home-image')" style="color:white; text-decoration:none; padding:0.5rem 1rem; border-radius:4px; background:#9b59b6;">
+                    <i class="fas fa-image"></i> Ubah Gambar Beranda
+                </a>
+            </div>
+        </div>
+    </div>
+    
+    <main class="container">
+        <!-- Beranda -->
+        <section id="home" class="home-section">
+            <div class="hero">
+                <h1>Selamat Datang di Media Website</h1>
+                <p>Website ini adalah platform untuk berbagi pengetahuan, foto, dan video menarik. Jelajahi berbagai konten dan temukan wawasan baru.</p>
+                <div class="profile-image-container">
+                    <img id="home-profile-image" src="https://images.unsplash.com/photo-1486312338219-ce68d2c6f44d?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=1000&q=80" alt="Gambar Profil" class="profile-image">
+                    <button class="change-image-btn" onclick="showSection('change-home-image')" title="Ubah Gambar Beranda">
+                        <i class="fas fa-camera"></i>
+                    </button>
+                </div>
+            </div>
+            
+            <div style="text-align: center; margin-top: 2rem;">
+                <h2>Tentang Website Ini</h2>
+                <p style="max-width: 800px; margin: 1rem auto;">
+                    Website ini dibuat untuk memberikan akses mudah kepada pengunjung untuk menemukan artikel-artikel berkualitas, 
+                    galeri foto menarik, dan video informatif tentang berbagai topik. Dari teknologi hingga kesehatan, dari bisnis 
+                    hingga seni, kami menyajikan konten yang informatif dan menarik untuk memperluas wawasan Anda.
+                </p>
+            </div>
+            
+            <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 2rem; margin-top: 3rem;">
+                <div style="text-align: center; padding: 2rem; background: white; border-radius: 8px; box-shadow: 0 4px 8px rgba(0,0,0,0.1);">
+                    <i class="fas fa-newspaper" style="font-size: 3rem; color: #3498db; margin-bottom: 1rem;"></i>
+                    <h3>Artikel</h3>
+                    <p>Baca artikel menarik tentang berbagai topik dan perluas wawasan Anda.</p>
+                    <button onclick="showSection('articles')" style="margin-top: 1rem; background: #3498db; color: white; border: none; padding: 0.5rem 1rem; border-radius: 4px; cursor: pointer;">Jelajahi Artikel</button>
+                </div>
+                
+                <div style="text-align: center; padding: 2rem; background: white; border-radius: 8px; box-shadow: 0 4px 8px rgba(0,0,0,0.1);">
+                    <i class="fas fa-images" style="font-size: 3rem; color: #e74c3c; margin-bottom: 1rem;"></i>
+                    <h3>Galeri Foto</h3>
+                    <p>Lihat koleksi foto menarik dari berbagai kategori dan tema.</p>
+                    <button onclick="showSection('photos')" style="margin-top: 1rem; background: #e74c3c; color: white; border: none; padding: 0.5rem 1rem; border-radius: 4px; cursor: pointer;">Jelajahi Foto</button>
+                </div>
+                
+                <div style="text-align: center; padding: 2rem; background: white; border-radius: 8px; box-shadow: 0 4px 8px rgba(0,0,0,0.1);">
+                    <i class="fas fa-video" style="font-size: 3rem; color: #2ecc71; margin-bottom: 1rem;"></i>
+                    <h3>Koleksi Video</h3>
+                    <p>Tonton video informatif dan menghibur dari berbagai sumber.</p>
+                    <button onclick="showSection('videos')" style="margin-top: 1rem; background: #2ecc71; color: white; border: none; padding: 0.5rem 1rem; border-radius: 4px; cursor: pointer;">Jelajahi Video</button>
+                </div>
+            </div>
+        </section>
+        
+        <!-- Daftar Artikel -->
+        <section id="articles" class="articles-section">
+            <h2><i class="fas fa-newspaper"></i> Artikel Terbaru</h2>
+            
+            <div class="search-filter">
+                <div class="search-box">
+                    <i class="fas fa-search"></i>
+                    <input type="text" id="article-search-input" placeholder="Cari artikel...">
+                </div>
+                <div class="category-filter" id="article-category-filter">
+                    <!-- Kategori akan dimuat di sini secara dinamis -->
+                </div>
+            </div>
+            
+            <div class="articles-grid" id="articles-grid">
+                <!-- Artikel akan dimuat di sini secara dinamis -->
+            </div>
+        </section>
+        
+        <!-- Detail Artikel -->
+        <section id="article-detail" class="article-detail">
+            <!-- Konten artikel detail akan dimuat di sini -->
+        </section>
+        
+        <!-- Galeri Foto -->
+        <section id="photos" class="photos-section">
+            <h2><i class="fas fa-images"></i> Galeri Foto</h2>
+            
+            <div class="search-filter">
+                <div class="search-box">
+                    <i class="fas fa-search"></i>
+                    <input type="text" id="photo-search-input" placeholder="Cari foto...">
+                </div>
+                <div class="category-filter" id="photo-category-filter">
+                    <!-- Kategori akan dimuat di sini secara dinamis -->
+                </div>
+            </div>
+            
+            <div class="photos-grid" id="photos-grid">
+                <!-- Foto akan dimuat di sini secara dinamis -->
+            </div>
+        </section>
+        
+        <!-- Detail Foto -->
+        <section id="photo-detail" class="photo-detail">
+            <!-- Konten foto detail akan dimuat di sini -->
+        </section>
+        
+        <!-- Galeri Video -->
+        <section id="videos" class="videos-section">
+            <h2><i class="fas fa-video"></i> Koleksi Video</h2>
+            
+            <div class="search-filter">
+                <div class="search-box">
+                    <i class="fas fa-search"></i>
+                    <input type="text" id="video-search-input" placeholder="Cari video...">
+                </div>
+                <div class="category-filter" id="video-category-filter">
+                    <!-- Kategori akan dimuat di sini secara dinamis -->
+                </div>
+            </div>
+            
+            <div class="videos-grid" id="videos-grid">
+                <!-- Video akan dimuat di sini secara dinamis -->
+            </div>
+        </section>
+        
+        <!-- Detail Video -->
+        <section id="video-detail" class="video-detail">
+            <!-- Konten video detail akan dimuat di sini -->
+        </section>
+        
+        <!-- Kontak -->
+        <section id="contact" class="contact-section">
+            <h2>Hubungi Kami</h2>
+            <div class="contact-info">
+                <div class="contact-item">
+                    <div class="contact-icon"><i class="fab fa-instagram"></i></div>
+                    <div>
+                        <h3>Instagram</h3>
+                        <p>@media_website</p>
+                    </div>
+                </div>
+                <div class="contact-item">
+                    <div class="contact-icon"><i class="fab fa-youtube"></i></div>
+                    <div>
+                        <h3>YouTube</h3>
+                        <p>Media Website Channel</p>
+                    </div>
+                </div>
+                <div class="contact-item">
+                    <div class="contact-icon"><i class="fas fa-phone"></i></div>
+                    <div>
+                        <h3>Telepon</h3>
+                        <p>+62 812-3456-7890</p>
+                    </div>
+                </div>
+                <div class="contact-item">
+                    <div class="contact-icon"><i class="fas fa-envelope"></i></div>
+                    <div>
+                        <h3>Email</h3>
+                        <p>info@mediawebsite.com</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+        
+        <!-- Form Login -->
+        <section id="login" class="login-section">
+            <h2><i class="fas fa-sign-in-alt"></i> Login</h2>
+            
+            <div class="user-type-selector">
+                <button type="button" class="user-type-btn active" onclick="setUserType('visitor')">Pengunjung</button>
+                <button type="button" class="user-type-btn" onclick="setUserType('admin')">Administrator</button>
+            </div>
+            
+            <form id="login-form">
+                <div class="form-group">
+                    <label for="login-username">Username</label>
+                    <input type="text" id="login-username" required>
+                </div>
+                <div class="form-group">
+                    <label for="login-password">Password</label>
+                    <input type="password" id="login-password" required>
+                </div>
+                <button type="submit" class="submit-button">Login</button>
+            </form>
+            
+            <div id="login-info" style="margin-top: 1rem; text-align: center; font-size: 0.9rem;">
+                <div id="visitor-info">
+                    <strong>Info Login Pengunjung:</strong><br>
+                    Username: pengunjung<br>
+                    Password: pengunjung123
+                </div>
+                <div id="admin-info" style="display: none;">
+                    <strong>Info Login Administrator:</strong><br>
+                    Username: admin<br>
+                    Password: admin@123
+                </div>
+            </div>
+        </section>
+        
+        <!-- Form Ubah Gambar Beranda -->
+        <section id="change-home-image" class="change-home-image-form">
+            <h2><i class="fas fa-image"></i> Ubah Gambar Beranda</h2>
+            <form id="home-image-form">
+                <div class="form-group">
+                    <label>Gambar Saat Ini</label>
+                    <div style="text-align: center; margin-bottom: 1.5rem;">
+                        <img id="current-home-image" src="https://images.unsplash.com/photo-1486312338219-ce68d2c6f44d?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=1000&q=80" alt="Gambar Beranda Saat Ini" style="max-width: 100%; max-height: 300px; border-radius: 8px;">
+                    </div>
+                </div>
+                
+                <div class="form-group">
+                    <label>Upload Gambar Baru</label>
+                    <div class="file-upload-container" id="home-image-upload-container">
+                        <div class="upload-icon">
+                            <i class="fas fa-cloud-upload-alt"></i>
+                        </div>
+                        <p class="upload-text">Seret dan lepas gambar di sini atau klik untuk memilih</p>
+                        <button type="button" class="browse-button">Pilih Gambar</button>
+                        <input type="file" id="home-image-file" accept="image/*" style="display: none;">
+                        <img id="home-image-preview" class="file-preview" alt="Pratinjau Gambar Beranda">
+                    </div>
+                </div>
+                
+                <div class="form-group">
+                    <label for="home-image-description">Deskripsi Gambar (Opsional)</label>
+                    <textarea id="home-image-description" placeholder="Tambahkan deskripsi untuk gambar beranda..."></textarea>
+                </div>
+                
+                <button type="submit" class="submit-button">Simpan Gambar Beranda</button>
+                <button type="button" class="back-button" onclick="showSection('home')" style="margin-left: 1rem; background: #7f8c8d;">Batal</button>
+            </form>
+        </section>
+        
+        <!-- Form Tambah Artikel -->
+        <section id="add-article" class="add-article-form">
+            <h2><i class="fas fa-plus"></i> Tambah Artikel Baru</h2>
+            <form id="article-form">
+                <div class="form-group">
+                    <label for="article-title">Judul Artikel</label>
+                    <input type="text" id="article-title" required>
+                </div>
+                <div class="form-group">
+                    <label for="article-category">Kategori</label>
+                    <select id="article-category" required>
+                        <option value="">Pilih Kategori</option>
+                        <option value="Teknologi">Teknologi</option>
+                        <option value="Kesehatan">Kesehatan</option>
+                        <option value="Bisnis">Bisnis</option>
+                        <option value="Pendidikan">Pendidikan</option>
+                        <option value="Hiburan">Hiburan</option>
+                    </select>
+                </div>
+                
+                <div class="form-group">
+                    <label>Gambar Artikel</label>
+                    <div class="file-upload-container" id="article-upload-container">
+                        <div class="upload-icon">
+                            <i class="fas fa-cloud-upload-alt"></i>
+                        </div>
+                        <p class="upload-text">Seret dan lepas gambar di sini atau klik untuk memilih</p>
+                        <button type="button" class="browse-button">Pilih Gambar</button>
+                        <input type="file" id="article-image-file" accept="image/*" style="display: none;">
+                        <img id="article-image-preview" class="file-preview" alt="Pratinjau Gambar">
+                    </div>
+                </div>
+                
+                <div class="form-group">
+                    <label for="article-content">Konten Artikel</label>
+                    <textarea id="article-content" required></textarea>
+                </div>
+                <button type="submit" class="submit-button">Tambah Artikel</button>
+            </form>
+        </section>
+        
+        <!-- Form Tambah Foto -->
+        <section id="add-photo" class="add-photo-form">
+            <h2><i class="fas fa-plus"></i> Tambah Foto Baru</h2>
+            <form id="photo-form">
+                <div class="form-group">
+                    <label for="photo-title">Judul Foto</label>
+                    <input type="text" id="photo-title" required>
+                </div>
+                <div class="form-group">
+                    <label for="photo-category">Kategori</label>
+                    <select id="photo-category" required>
+                        <option value="">Pilih Kategori</option>
+                        <option value="Alam">Alam</option>
+                        <option value="Hewan">Hewan</option>
+                        <option value="Manusia">Manusia</option>
+                        <option value="Arsitektur">Arsitektur</option>
+                        <option value="Makanan">Makanan</option>
+                        <option value="Lainnya">Lainnya</option>
+                    </select>
+                </div>
+                
+                <div class="form-group">
+                    <label>Upload Foto</label>
+                    <div class="file-upload-container" id="photo-upload-container">
+                        <div class="upload-icon">
+                            <i class="fas fa-cloud-upload-alt"></i>
+                        </div>
+                        <p class="upload-text">Seret dan lepas foto di sini atau klik untuk memilih</p>
+                        <button type="button" class="browse-button">Pilih Foto</button>
+                        <input type="file" id="photo-file" accept="image/*" style="display: none;">
+                        <img id="photo-preview" class="file-preview" alt="Pratinjau Foto">
+                    </div>
+                </div>
+                
+                <div class="form-group">
+                    <label for="photo-description">Deskripsi Foto</label>
+                    <textarea id="photo-description" required></textarea>
+                </div>
+                <button type="submit" class="submit-button">Tambah Foto</button>
+            </form>
+        </section>
+        
+        <!-- Form Tambah Video -->
+        <section id="add-video" class="add-video-form">
+            <h2><i class="fas fa-plus"></i> Tambah Video Baru</h2>
+            <form id="video-form">
+                <div class="form-group">
+                    <label for="video-title">Judul Video</label>
+                    <input type="text" id="video-title" required>
+                </div>
+                <div class="form-group">
+                    <label for="video-category">Kategori</label>
+                    <select id="video-category" required>
+                        <option value="">Pilih Kategori</option>
+                        <option value="Tutorial">Tutorial</option>
+                        <option value="Hiburan">Hiburan</option>
+                        <option value="Berita">Berita</option>
+                        <option value="Olahraga">Olahraga</option>
+                        <option value="Musik">Musik</option>
+                        <option value="Lainnya">Lainnya</option>
+                    </select>
+                </div>
+                
+                <div class="form-group">
+                    <label>Upload Video</label>
+                    <div class="file-upload-container" id="video-upload-container">
+                        <div class="upload-icon">
+                            <i class="fas fa-cloud-upload-alt"></i>
+                        </div>
+                        <p class="upload-text">Seret dan lepas video di sini atau klik untuk memilih</p>
+                        <button type="button" class="browse-button">Pilih Video</button>
+                        <input type="file" id="video-file" accept="video/*" style="display: none;">
+                        <video id="video-preview" class="video-preview" controls style="display: none;"></video>
+                    </div>
+                </div>
+                
+                <div class="form-group">
+                    <label for="video-description">Deskripsi Video</label>
+                    <textarea id="video-description" required></textarea>
+                </div>
+                <button type="submit" class="submit-button">Tambah Video</button>
+            </form>
+        </section>
+    </main>
+    
+    <!-- Modal Konfirmasi Hapus -->
+    <div id="delete-modal" class="modal">
+        <div class="modal-content">
+            <h3>Konfirmasi Hapus</h3>
+            <p id="delete-modal-text">Apakah Anda yakin ingin menghapus item ini?</p>
+            <div class="modal-buttons">
+                <button class="confirm-btn" id="confirm-delete">Hapus</button>
+                <button class="cancel-btn" onclick="closeModal()">Batal</button>
+            </div>
+        </div>
+    </div>
+    
+    <footer>
+        <div class="container">
+            <p>&copy; 2023 Media Website. Semua hak dilindungi.</p>
+        </div>
+    </footer>
+
+    <script>
+        // Data artikel, foto, dan video
+        let articles = [
+            {
+                id: 1,
+                title: "Cara Meningkatkan Produktivitas Kerja",
+                category: "Bisnis",
+                image: "https://images.unsplash.com/photo-1552664730-d307ca884978?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=1000&q=80",
+                content: "Produktivitas kerja adalah kunci kesuksesan dalam karir. Dalam artikel ini, kita akan membahas berbagai strategi untuk meningkatkan produktivitas kerja Anda...",
+                fullContent: `<p>Produktivitas kerja adalah kunci kesuksesan dalam karir. Dalam artikel ini, kita akan membahas berbagai strategi untuk meningkatkan produktivitas kerja Anda.</p>
+                <p>Pertama, penting untuk mengatur waktu dengan baik. Gunakan teknik Pomodoro yang membagi waktu kerja menjadi interval 25 menit dengan istirahat singkat di antaranya.</p>
+                <p>Kedua, hilangkan gangguan. Matikan notifikasi ponsel dan media sosial saat bekerja untuk menjaga fokus.</p>
+                <p>Ketiga, tetapkan tujuan yang jelas. Dengan mengetahui apa yang ingin dicapai, Anda akan lebih termotivasi untuk menyelesaikan tugas.</p>
+                <p>Terakhir, jaga keseimbangan antara kerja dan istirahat. Istirahat yang cukup justru akan meningkatkan produktivitas Anda dalam jangka panjang.</p>`,
+                date: "15 Oktober 2023",
+                author: "Admin",
+                comments: [
+                    { id: 1, author: "Budi Santoso", content: "Artikel yang sangat bermanfaat, terima kasih!", date: "16 Oktober 2023" },
+                    { id: 2, author: "Sari Indah", content: "Saya sudah mencoba teknik Pomodoro dan hasilnya luar biasa!", date: "17 Oktober 2023" }
+                ]
+            }
+        ];
+
+        let photos = [
+            {
+                id: 1,
+                title: "Pemandangan Gunung yang Indah",
+                category: "Alam",
+                image: "https://images.unsplash.com/photo-1506905925346-21bda4d32df4?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=1000&q=80",
+                description: "Pemandangan gunung yang indah dengan awan yang menyelimuti puncaknya. Foto ini diambil pada pagi hari dengan cahaya matahari yang lembut.",
+                date: "10 Oktober 2023",
+                author: "Admin"
+            },
+            {
+                id: 2,
+                title: "Kucing Lucu di Taman",
+                category: "Hewan",
+                image: "https://images.unsplash.com/photo-1514888286974-6c03e2ca1dba?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=1000&q=80",
+                description: "Seekor kucing lucu yang sedang bersantai di taman. Ekspresinya yang menggemaskan membuat siapa pun yang melihatnya tersenyum.",
+                date: "8 Oktober 2023",
+                author: "Admin"
+            },
+            {
+                id: 3,
+                title: "Gedung Pencakar Langit",
+                category: "Arsitektur",
+                image: "https://images.unsplash.com/photo-1487958449943-2429e8be8625?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=1000&q=80",
+                description: "Gedung pencakar langit modern dengan desain arsitektur yang menakjubkan. Menjadi ikon kota dengan pemandangan yang spektakuler.",
+                date: "5 Oktober 2023",
+                author: "Admin"
+            }
+        ];
+
+        let videos = [
+            {
+                id: 1,
+                title: "Tutorial Pemrograman Web Dasar",
+                category: "Tutorial",
+                video: "https://sample-videos.com/zip/10/mp4/SampleVideo_1280x720_1mb.mp4",
+                thumbnail: "https://images.unsplash.com/photo-1555066931-4365d14bab8c?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=1000&q=80",
+                description: "Video tutorial pemrograman web dasar untuk pemula.",
+                date: "5 Oktober 2023",
+                author: "Admin",
+                comments: [
+                    { id: 1, author: "Ahmad Fauzi", content: "Tutorial yang sangat membantu, terima kasih!", date: "6 Oktober 2023" }
+                ]
+            }
+        ];
+
+        // Data pengguna
+        const users = [
+            { username: "admin", password: "admin@123", name: "Administrator", role: "admin" },
+            { username: "pengunjung", password: "pengunjung123", name: "Pengunjung", role: "visitor" }
+        ];
+
+        // Gambar beranda default
+        let homeImage = "https://images.unsplash.com/photo-1486312338219-ce68d2c6f44d?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=1000&q=80";
+
+        // State aplikasi
+        let currentUser = null;
+        let currentArticleCategory = "Semua";
+        let currentPhotoCategory = "Semua";
+        let currentVideoCategory = "Semua";
+        let articleSearchQuery = "";
+        let photoSearchQuery = "";
+        let videoSearchQuery = "";
+        let itemToDelete = null;
+        let itemTypeToDelete = null;
+        let currentUserType = "visitor";
+
+        // Fungsi untuk menampilkan bagian tertentu dan menyembunyikan yang lain
+        function showSection(sectionName) {
+            // Sembunyikan semua bagian
+            document.querySelectorAll('main > section').forEach(section => {
+                section.style.display = 'none';
+            });
+            
+            // Sembunyikan submenu admin
+            document.getElementById('admin-submenu').style.display = 'none';
+            
+            // Tampilkan bagian yang dipilih
+            document.getElementById(sectionName).style.display = 'block';
+            
+            // Jika menampilkan beranda, update gambar
+            if (sectionName === 'home') {
+                updateHomeImage();
+            }
+            
+            // Jika menampilkan artikel, muat daftar artikel
+            if (sectionName === 'articles') {
+                loadArticleCategories();
+                loadArticles();
+            }
+            
+            // Jika menampilkan foto, muat daftar foto
+            if (sectionName === 'photos') {
+                loadPhotoCategories();
+                loadPhotos();
+            }
+            
+            // Jika menampilkan video, muat daftar video
+            if (sectionName === 'videos') {
+                loadVideoCategories();
+                loadVideos();
+            }
+            
+            // Jika menampilkan form ubah gambar beranda, update preview
+            if (sectionName === 'change-home-image') {
+                document.getElementById('current-home-image').src = homeImage;
+            }
+        }
+
+        // Fungsi untuk menampilkan menu admin
+        function showAdminMenu() {
+            const submenu = document.getElementById('admin-submenu');
+            if (submenu.style.display === 'block') {
+                submenu.style.display = 'none';
+            } else {
+                submenu.style.display = 'block';
+            }
+        }
+
+        // Fungsi untuk update gambar beranda
+        function updateHomeImage() {
+            document.getElementById('home-profile-image').src = homeImage;
+        }
+
+        // Inisialisasi upload file untuk gambar beranda
+        function initHomeImageUpload() {
+            const uploadContainer = document.getElementById('home-image-upload-container');
+            const fileInput = document.getElementById('home-image-file');
+            const preview = document.getElementById('home-image-preview');
+            const browseButton = uploadContainer.querySelector('.browse-button');
+            
+            browseButton.addEventListener('click', () => {
+                fileInput.click();
+            });
+            
+            fileInput.addEventListener('change', function() {
+                const file = this.files[0];
+                if (file) {
+                    const reader = new FileReader();
+                    reader.onload = function(e) {
+                        preview.src = e.target.result;
+                        preview.style.display = 'block';
+                    }
+                    reader.readAsDataURL(file);
+                }
+            });
+            
+            // Drag and drop functionality
+            uploadContainer.addEventListener('dragover', function(e) {
+                e.preventDefault();
+                this.classList.add('dragover');
+            });
+            
+            uploadContainer.addEventListener('dragleave', function() {
+                this.classList.remove('dragover');
+            });
+            
+            uploadContainer.addEventListener('drop', function(e) {
+                e.preventDefault();
+                this.classList.remove('dragover');
+                const files = e.dataTransfer.files;
+                if (files.length > 0) {
+                    fileInput.files = files;
+                    const event = new Event('change');
+                    fileInput.dispatchEvent(event);
+                }
+            });
+        }
+
+        // Inisialisasi upload file untuk foto
+        function initPhotoUpload() {
+            const uploadContainer = document.getElementById('photo-upload-container');
+            const fileInput = document.getElementById('photo-file');
+            const preview = document.getElementById('photo-preview');
+            const browseButton = uploadContainer.querySelector('.browse-button');
+            
+            browseButton.addEventListener('click', () => {
+                fileInput.click();
+            });
+            
+            fileInput.addEventListener('change', function() {
+                const file = this.files[0];
+                if (file) {
+                    const reader = new FileReader();
+                    reader.onload = function(e) {
+                        preview.src = e.target.result;
+                        preview.style.display = 'block';
+                    }
+                    reader.readAsDataURL(file);
+                }
+            });
+            
+            // Drag and drop functionality
+            uploadContainer.addEventListener('dragover', function(e) {
+                e.preventDefault();
+                this.classList.add('dragover');
+            });
+            
+            uploadContainer.addEventListener('dragleave', function() {
+                this.classList.remove('dragover');
+            });
+            
+            uploadContainer.addEventListener('drop', function(e) {
+                e.preventDefault();
+                this.classList.remove('dragover');
+                const files = e.dataTransfer.files;
+                if (files.length > 0) {
+                    fileInput.files = files;
+                    const event = new Event('change');
+                    fileInput.dispatchEvent(event);
+                }
+            });
+        }
+
+        // Inisialisasi upload file untuk video
+        function initVideoUpload() {
+            const uploadContainer = document.getElementById('video-upload-container');
+            const fileInput = document.getElementById('video-file');
+            const preview = document.getElementById('video-preview');
+            const browseButton = uploadContainer.querySelector('.browse-button');
+            
+            browseButton.addEventListener('click', () => {
+                fileInput.click();
+            });
+            
+            fileInput.addEventListener('change', function() {
+                const file = this.files[0];
+                if (file) {
+                    const reader = new FileReader();
+                    reader.onload = function(e) {
+                        preview.src = e.target.result;
+                        preview.style.display = 'block';
+                    }
+                    reader.readAsDataURL(file);
+                }
+            });
+            
+            // Drag and drop functionality
+            uploadContainer.addEventListener('dragover', function(e) {
+                e.preventDefault();
+                this.classList.add('dragover');
+            });
+            
+            uploadContainer.addEventListener('dragleave', function() {
+                this.classList.remove('dragover');
+            });
+            
+            uploadContainer.addEventListener('drop', function(e) {
+                e.preventDefault();
+                this.classList.remove('dragover');
+                const files = e.dataTransfer.files;
+                if (files.length > 0) {
+                    fileInput.files = files;
+                    const event = new Event('change');
+                    fileInput.dispatchEvent(event);
+                }
+            });
+        }
+
+        // Fungsi untuk mengubah gambar beranda
+        document.getElementById('home-image-form').addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            if (!currentUser || currentUser.role !== 'admin') {
+                alert('Anda harus login sebagai administrator untuk mengubah gambar beranda!');
+                showSection('login');
+                return;
+            }
+            
+            const fileInput = document.getElementById('home-image-file');
+            const description = document.getElementById('home-image-description').value;
+            
+            if (!fileInput.files[0]) {
+                alert('Harap pilih gambar baru untuk beranda!');
+                return;
+            }
+            
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                // Simpan gambar beranda baru
+                homeImage = e.target.result;
+                
+                // Reset form
+                document.getElementById('home-image-form').reset();
+                document.getElementById('home-image-preview').style.display = 'none';
+                
+                // Tampilkan pesan sukses
+                alert('Gambar beranda berhasil diubah!');
+                
+                // Kembali ke beranda
+                showSection('home');
+            };
+            reader.readAsDataURL(fileInput.files[0]);
+        });
+
+        // Fungsi untuk menambahkan foto baru
+        document.getElementById('photo-form').addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            if (!currentUser || currentUser.role !== 'admin') {
+                alert('Anda harus login sebagai administrator untuk menambah foto!');
+                showSection('login');
+                return;
+            }
+            
+            const title = document.getElementById('photo-title').value;
+            const category = document.getElementById('photo-category').value;
+            const description = document.getElementById('photo-description').value;
+            const fileInput = document.getElementById('photo-file');
+            
+            if (!fileInput.files[0]) {
+                alert('Harap pilih foto!');
+                return;
+            }
+            
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                // Buat foto baru
+                const newPhoto = {
+                    id: photos.length + 1,
+                    title: title,
+                    category: category,
+                    image: e.target.result, // Simpan sebagai data URL
+                    description: description,
+                    date: new Date().toLocaleDateString('id-ID', { 
+                        year: 'numeric', 
+                        month: 'long', 
+                        day: 'numeric' 
+                    }),
+                    author: currentUser.name
+                };
+                
+                // Tambahkan ke array foto
+                photos.unshift(newPhoto);
+                
+                // Reset form
+                document.getElementById('photo-form').reset();
+                document.getElementById('photo-preview').style.display = 'none';
+                
+                // Tampilkan pesan sukses
+                alert('Foto berhasil ditambahkan!');
+                
+                // Kembali ke galeri foto
+                showSection('photos');
+            };
+            reader.readAsDataURL(fileInput.files[0]);
+        });
+
+        // Fungsi untuk menambahkan video baru
+        document.getElementById('video-form').addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            if (!currentUser || currentUser.role !== 'admin') {
+                alert('Anda harus login sebagai administrator untuk menambah video!');
+                showSection('login');
+                return;
+            }
+            
+            const title = document.getElementById('video-title').value;
+            const category = document.getElementById('video-category').value;
+            const description = document.getElementById('video-description').value;
+            const fileInput = document.getElementById('video-file');
+            
+            if (!fileInput.files[0]) {
+                alert('Harap pilih video!');
+                return;
+            }
+            
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                // Buat video baru
+                const newVideo = {
+                    id: videos.length + 1,
+                    title: title,
+                    category: category,
+                    video: e.target.result, // Simpan sebagai data URL
+                    thumbnail: "https://images.unsplash.com/photo-1555066931-4365d14bab8c?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=1000&q=80", // Thumbnail default
+                    description: description,
+                    date: new Date().toLocaleDateString('id-ID', { 
+                        year: 'numeric', 
+                        month: 'long', 
+                        day: 'numeric' 
+                    }),
+                    author: currentUser.name,
+                    comments: []
+                };
+                
+                // Tambahkan ke array video
+                videos.unshift(newVideo);
+                
+                // Reset form
+                document.getElementById('video-form').reset();
+                document.getElementById('video-preview').style.display = 'none';
+                
+                // Tampilkan pesan sukses
+                alert('Video berhasil ditambahkan!');
+                
+                // Kembali ke koleksi video
+                showSection('videos');
+            };
+            reader.readAsDataURL(fileInput.files[0]);
+        });
+
+        // Fungsi untuk memuat kategori foto
+        function loadPhotoCategories() {
+            const categories = ["Semua", ...new Set(photos.map(photo => photo.category))];
+            const categoryFilter = document.getElementById('photo-category-filter');
+            categoryFilter.innerHTML = '';
+            
+            categories.forEach(category => {
+                const button = document.createElement('button');
+                button.className = `category-btn ${category === currentPhotoCategory ? 'active' : ''}`;
+                button.textContent = category;
+                button.onclick = () => filterPhotosByCategory(category);
+                categoryFilter.appendChild(button);
+            });
+        }
+
+        // Fungsi untuk memfilter foto berdasarkan kategori
+        function filterPhotosByCategory(category) {
+            currentPhotoCategory = category;
+            loadPhotoCategories();
+            loadPhotos();
+        }
+
+        // Fungsi untuk memuat foto ke dalam grid
+        function loadPhotos() {
+            const photosGrid = document.getElementById('photos-grid');
+            photosGrid.innerHTML = '';
+            
+            let filteredPhotos = photos;
+            
+            // Filter berdasarkan kategori
+            if (currentPhotoCategory !== "Semua") {
+                filteredPhotos = filteredPhotos.filter(photo => photo.category === currentPhotoCategory);
+            }
+            
+            // Filter berdasarkan pencarian
+            if (photoSearchQuery) {
+                const query = photoSearchQuery.toLowerCase();
+                filteredPhotos = filteredPhotos.filter(photo => 
+                    photo.title.toLowerCase().includes(query) || 
+                    photo.description.toLowerCase().includes(query)
+                );
+            }
+            
+            if (filteredPhotos.length === 0) {
+                photosGrid.innerHTML = '<p style="grid-column: 1/-1; text-align: center; padding: 2rem;">Tidak ada foto yang ditemukan.</p>';
+                return;
+            }
+            
+            filteredPhotos.forEach(photo => {
+                const photoCard = document.createElement('div');
+                photoCard.className = 'photo-card';
+                photoCard.onclick = () => showPhotoDetail(photo.id);
+                
+                photoCard.innerHTML = `
+                    <div class="photo-actions">
+                        ${currentUser && currentUser.role === 'admin' ? `
+                            <button class="edit-btn" onclick="event.stopPropagation(); editPhoto(${photo.id})">
+                                <i class="fas fa-edit"></i>
+                            </button>
+                            <button class="delete-btn" onclick="event.stopPropagation(); confirmDelete('photo', ${photo.id})">
+                                <i class="fas fa-trash"></i>
+                            </button>
+                        ` : ''}
+                        ${currentUser ? `
+                            <button class="download-btn" onclick="event.stopPropagation(); downloadPhoto('${photo.image}', '${photo.title}')">
+                                <i class="fas fa-download"></i>
+                            </button>
+                        ` : ''}
+                    </div>
+                    <img src="${photo.image}" alt="${photo.title}" class="photo-image">
+                    <div class="photo-content">
+                        <span class="photo-category">${photo.category}</span>
+                        <h3>${photo.title}</h3>
+                        <div class="photo-meta">
+                            <span>${photo.date}</span>
+                            <span>Oleh: ${photo.author}</span>
+                        </div>
+                        <span class="read-more">Lihat Detail →</span>
+                    </div>
+                `;
+                
+                photosGrid.appendChild(photoCard);
+            });
+        }
+
+        // Fungsi untuk menampilkan detail foto
+        function showPhotoDetail(photoId) {
+            const photo = photos.find(p => p.id === photoId);
+            const photoDetail = document.getElementById('photo-detail');
+            
+            photoDetail.innerHTML = `
+                <div class="detail-actions">
+                    ${currentUser && currentUser.role === 'admin' ? `
+                        <button class="edit-btn" onclick="editPhoto(${photo.id})">
+                            <i class="fas fa-edit"></i> Edit
+                        </button>
+                    ` : ''}
+                    ${currentUser ? `
+                        <button class="download-btn" onclick="downloadPhoto('${photo.image}', '${photo.title}')">
+                            <i class="fas fa-download"></i> Download
+                        </button>
+                    ` : ''}
+                </div>
+                <button class="back-button" onclick="showSection('photos')"><i class="fas fa-arrow-left"></i> Kembali ke Galeri Foto</button>
+                <img src="${photo.image}" alt="${photo.title}">
+                <span class="photo-category">${photo.category}</span>
+                <h2>${photo.title}</h2>
+                <p class="date">Dipublikasikan pada ${photo.date} oleh ${photo.author}</p>
+                <p>${photo.description}</p>
+            `;
+            
+            showSection('photo-detail');
+        }
+
+        // Fungsi untuk download foto
+        function downloadPhoto(imageUrl, title) {
+            if (!currentUser) {
+                alert('Anda harus login untuk mendownload foto!');
+                showSection('login');
+                return;
+            }
+            
+            // Membuat elemen link untuk download
+            const link = document.createElement('a');
+            link.href = imageUrl;
+            link.download = `${title.replace(/\s+/g, '_')}.jpg`;
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+            
+            alert(`Foto "${title}" berhasil didownload!`);
+        }
+
+        // Fungsi untuk set tipe user di form login
+        function setUserType(type) {
+            currentUserType = type;
+            
+            // Update tampilan tombol
+            document.querySelectorAll('.user-type-btn').forEach(btn => {
+                btn.classList.remove('active');
+            });
+            event.target.classList.add('active');
+            
+            // Update info login
+            if (type === 'visitor') {
+                document.getElementById('visitor-info').style.display = 'block';
+                document.getElementById('admin-info').style.display = 'none';
+            } else {
+                document.getElementById('visitor-info').style.display = 'none';
+                document.getElementById('admin-info').style.display = 'block';
+            }
+        }
+
+        // Fungsi untuk login
+        document.getElementById('login-form').addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            const username = document.getElementById('login-username').value;
+            const password = document.getElementById('login-password').value;
+            
+            const user = users.find(u => u.username === username && u.password === password);
+            
+            if (user) {
+                // Cek apakah user type sesuai
+                if ((currentUserType === 'admin' && user.role === 'admin') || 
+                    (currentUserType === 'visitor' && user.role === 'visitor')) {
+                    
+                    currentUser = user;
+                    document.getElementById('username-display').textContent = user.name;
+                    document.getElementById('user-info').style.display = 'flex';
+                    
+                    // Tampilkan menu admin hanya untuk administrator
+                    if (user.role === 'admin') {
+                        document.getElementById('admin-menu').style.display = 'block';
+                    } else {
+                        document.getElementById('admin-menu').style.display = 'none';
+                    }
+                    
+                    document.getElementById('login-menu').style.display = 'none';
+                    
+                    document.getElementById('login-form').reset();
+                    showSection('home');
+                    alert(`Login berhasil sebagai ${user.role === 'admin' ? 'Administrator' : 'Pengunjung'}!`);
+                } else {
+                    alert(`Anda mencoba login sebagai ${currentUserType === 'admin' ? 'Administrator' : 'Pengunjung'} tetapi kredensial tidak sesuai!`);
+                }
+            } else {
+                alert('Username atau password salah!');
+            }
+        });
+
+        // Fungsi untuk logout
+        function logout() {
+            currentUser = null;
+            document.getElementById('user-info').style.display = 'none';
+            document.getElementById('admin-menu').style.display = 'none';
+            document.getElementById('login-menu').style.display = 'block';
+            document.getElementById('admin-submenu').style.display = 'none';
+            showSection('home');
+            alert('Anda telah logout.');
+        }
+
+        // Fungsi untuk pencarian foto
+        document.getElementById('photo-search-input').addEventListener('input', function(e) {
+            photoSearchQuery = e.target.value;
+            loadPhotos();
+        });
+
+        // Tampilkan beranda saat pertama kali memuat
+        document.addEventListener('DOMContentLoaded', function() {
+            showSection('home');
+            initHomeImageUpload();
+            initPhotoUpload();
+            initVideoUpload();
+        });
+    </script>
+</body>
+</html>
